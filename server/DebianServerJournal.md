@@ -26,9 +26,152 @@ sudo whoami
 - Started SSH service with `sudo systemctl start ssh`
 
 - In a local machine different than the server, connected to the server via SSH with `ssh server_user@<server-ip-address>`
-- Then enter root mode with 'su -'
 
 - If you dont have an user, enter directly as root with `ssh root@<server-ip-address>`, but maybe you will have to create ssh keys first to avoid password authentication and enable root login in `/etc/ssh/sshd_config` by setting `PermitRootLogin yes` and restarting ssh service with `sudo systemctl restart ssh`
+
+- UPDATE: DO NOT EVER ALLOW ROOT LOGIN VIA SSH, IT IS A SECURITY RISK. CREATE AN USER AND USE SUDO INSTEAD.
+
+### Set up ssh keys to access (A) the server (B) without password
+
+* Generate key (in local machine, not the server)
+```bash
+mkdir -p ~/.ssh/notebook-server
+ssh-keygen -t ed25519 -C "notebook-server-key" -f ~/.ssh/notebook-server/notebook-server-key
+# Enter a passphrase for added security (optional)
+chmod 600 ~/.ssh/notebook-server/notebook-server-key
+```
+* Add ssh key to ssh agent (in local machine, not the server)
+```bash
+eval "$(ssh-agent -s)"
+ssh-add ~/.ssh/notebook-server/notebook-server-key
+```
+* Copy ssh public key (in local machine, not the server)
+```bash
+sudo apt install xclip
+cat ~/.ssh/notebook-server/notebook-server-key.pub | xclip -selection clipboard
+```
+* Add ssh public key to server (in the server)
+
+* Create .ssh directory if it doesn't exist
+```bash
+mkdir -p ~/.ssh
+chmod 700 ~/.ssh
+```
+
+* Create or edit the `authorized_keys` file and paste the public key from clipboard
+```bash
+nano ~/.ssh/authorized_keys
+# Paste the public key from clipboard and save the file
+```
+
+* Verify the permissions of the `authorized_keys` file
+```bash
+chmod 600 ~/.ssh/authorized_keys
+```
+
+* Test the SSH connection from the local machine to the server using the private key
+```bash
+ssh -i ~/.ssh/notebook-server/notebook-server-key server_user@<server-ip-address>
+```
+
+* Create an alias in the local machine for easier access to the server
+```bash
+nano ~/.ssh/config
+# Add the following lines to the config file
+Host notebook-server
+    HostName <server-ip-address>
+    User server_user
+    IdentityFile ~/.ssh/notebook-server/notebook-server-key
+```
+
+* Test the SSH connection using the alias
+```bash
+ssh notebook-server
+```
+
+### Disable password authentication for SSH
+
+* Create a dedicated SSH configuration drop-in on the server.
+```bash
+sudo nano /etc/ssh/sshd_config.d/10-password-auth.conf
+```
+
+Paste:
+```text
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication yes
+```
+
+* Validate the SSH server configuration before restarting it.
+```bash
+sudo sshd -t
+sudo sshd -T | grep -E 'passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication'
+```
+
+* Restart the SSH service.
+```bash
+sudo systemctl restart ssh
+```
+
+* Open a **new** SSH connection to verify that public-key login still works:
+```bash
+ssh notebook-server
+```
+
+* Confirm password authentication is disabled. If a password is prompted even with the key, check the effective SSH settings and review `/var/log/auth.log`.
+```bash
+sudo sshd -T | grep -E 'passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication'
+sudo sshd -T -C user=server_user,host=localhost,addr=127.0.0.1 | grep -E 'passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication'
+```
+
+### Install fail2ban
+- Installed fail2ban with `sudo apt install fail2ban`
+- Enabled fail2ban service with `sudo systemctl enable fail2ban`
+- Started fail2ban service with `sudo systemctl start fail2ban`
+- Configured fail2ban by editing `/etc/fail2ban/jail.local` and adding the following lines:
+```
+[sshd]
+enabled = true
+port = ssh
+filter = sshd
+logpath = /var/log/auth.log
+maxretry = 5
+bantime = permanent
+```
+
+* In case of issues with fail2ban, check the status of the service with `sudo systemctl status fail2ban` and check the logs with `sudo journalctl -u fail2ban`.
+
+* In case of a ban, you can unban an IP address with `sudo fail2ban-client set sshd unbanip <IP_ADDRESS>`.
+
+* TODO: At some point test that this is working.
+
+### Install UFW
+- Installed UFW with `sudo apt install ufw`
+- Allowed SSH connections with `sudo ufw allow ssh`
+- Enabled UFW with `sudo ufw enable`
+- Checked UFW status with `sudo ufw status verbose`
+- Configured UFW to deny all incoming connections by default with `sudo ufw default deny incoming`
+- Configured UFW to allow all outgoing connections by default with `sudo ufw default allow outgoing`
+- Deny all incoming IPv6 connections with `sudo ufw deny in from any to any proto ipv6`
+- Deny ssh connections from specific IP addresses with `sudo ufw deny from <IP_ADDRESS> to any port 22`
+- Deny all incoming connections from specific IP addresses with `sudo ufw deny from <IP_ADDRESS> to any`
+- Deny all incoming connections from specific IP ranges with `sudo ufw deny from <IP_RANGE> to any`
+- Deny all incoming connections from specific countries with `sudo ufw deny from <COUNTRY_CODE> to any`
+- Check UFW logs with `sudo ufw status verbose` and `sudo journalctl -u ufw`\
+
+* Deny IPv6 connections to ssh port:
+```bash
+sudo ufw status numbered
+```
+- Find the number beside 22/tcp (v6) ALLOW IN Anywhere (v6), then delete it:
+```bash
+sudo ufw delete <number>
+sudo ufw status
+```
+
+- Restart UFW service with `sudo systemctl restart ufw`
+- Reboot the server to make sure UFW is enabled and running with `sudo reboot`
 
 ### Network Configuration
 - You can set a static IP address for your server by editing the `/etc/network/interfaces` file. Here is an example configuration for a static IP address (replace the values with your own):
@@ -87,8 +230,17 @@ detected_sensor_module_name
     fi
   ```
 
+### Install monitor script
 
+Just follow the script-monitoreo markdown in this repo
 
+### Install Docker
+
+Just follow the docker-installation markdown in this repo
+
+### Install FireflyIII
+
+Just follow the fireflyIII-installation markdown in this repo
 
 ### Extras:
 
