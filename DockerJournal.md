@@ -63,6 +63,7 @@ sudo usermod -aG docker docker-admin
 groups docker-admin
 ```
 
+- Restart pc or logout to apply changes, then log in as the new user and test Docker commands without sudo:
 - Verify that the user can run Docker commands without sudo:
 
 ```bash
