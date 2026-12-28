@@ -146,14 +146,19 @@ sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flat
 
 ### Other installed software
 
-#### npm and nvm
+* npm and nvm
 ```bash
 sudo apt install npm nvm
 ```
-#### angular cli
+* angular cli
 ```bash
 sudo npm install -g  @angular/cli
-````
+```
+
+* Zed editor (https://zed.dev/)
+```bash
+curl -fsSL https://zed.dev/install.sh | bash
+```
 
 #### Git and ssh key for github
 
