@@ -3,26 +3,6 @@
 ## System Information
 
 * **OS:** Debian GNU/Linux 13 (trixie) x86\_64
-* **Kernel:** Linux 6.12.43+deb13-amd64
-* **Packages:** 2517 (dpkg), 17 (flatpak)
-* **Shell:** bash 5.2.37
-* **Display (HDMI-0):** 1600x900 @ 60 Hz \[External]
-* **DE:** GNOME 48.4
-* **WM:** Mutter (X11)
-* **Terminal:** GNOME Terminal 3.56.2
-
-**Hardware:**
-
-* **CPU:** Intel(R) Core(TM) i7-7700K (8) @ 4.50 GHz
-* **GPU:** NVIDIA GeForce GTX 1050 Ti \[Discrete]
-* **Memory:** 9.59 GiB / 15.58 GiB (62%)
-* **Swap:** 0 B / 7.45 GiB (0%)
-
-**Storage:**
-
-* **Disk (/):** 128.13 GiB / 211.22 GiB (61%) - ext4
-* **Disk (/mnt/HDDBLACK):** 463.76 GiB / 465.76 GiB (100%) - fuseblk \[Read-only]
-* **Disk (/mnt/WINDOWS):** 107.50 GiB / 111.03 GiB (97%) - fuseblk \[Read-only]
 
 ---
 
@@ -54,32 +34,24 @@
 * Disabled mouse acceleration
 * Terminal -> Preferences -> profile -> Initial Terminal Size: 120 columns x 35 rows
                                       -> Color scheme: GNOME
-
-### Custom Shortcuts
-
-* `Super + Shift + S` → interactive screenshot
-* `Ctrl + Alt + T` → GNOME Terminal
-* `Alt + WASD` → window resizing
-* `Super + D` → hide all windows
-* `Shift + Alt + AD` → move window to left/right monitor
-
-### Personalization
-
 * Changed background & profile picture
 * Added user to sudoers via `visudo`
    ```bash
    su
    sudo usermod -aG sudo username
    sudo reboot
-   
-   (as your user)
-   sudo visudo /etc/sudoers
-   
-   add lines: '
-   youruser    ALL=(ALL) NOPASSWD:ALL
-   '
    ```
-* Updated system with `apt update && apt upgrade`
+* Updated system with `sudo apt update && sudo apt upgrade`
+
+### Custom Shortcuts
+
+* `Super + Shift + S` → interactive screenshot
+* `Ctrl + Alt + T` → Terminal
+* `Alt + WASD` → window resizing
+* `Super + D` → hide all windows
+* `Shift + Alt + AD` → move window to left/right monitor
+* Open Settings → Keyboard → View and Customize Shortcuts → Navigation.
+Find Switch windows and set it to Alt+Tab.
 
 ---
 
@@ -95,25 +67,6 @@
 
 ---
 
-## Accounts
-
-* Netflix (enabled DRM)
-* Google (unc.edu.ar + gmail.com)
-* Github
-* Whatsapp
-
----
-## Zen Browser Setup
-
-* Installed it through Flatpak in Software App (if flatpak not yet installed see next step)
-* Logged in to sync bookmarks with Mozilla account
-* Installed RoboForm Extension
-* De-hided toolbar bookmarks
-* Disabled 'Workspace only essential tabs'
-* Enabled 'Ask where to save downloads'
-
----
-
 ## Flatpak Installation
 
 ```bash
@@ -126,13 +79,41 @@ sudo apt-get --reinstall install -y gnome-software-plugin-flatpak
 sudo flatpak remote-add --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
 ```
 
+* Finally logout or reboot the system to take effect.
+
+---
+
+## Accounts
+
+* Netflix (enabled DRM)
+* Google (unc.edu.ar + gmail.com)
+* Github
+* Whatsapp
+
+---
+## Zen Browser Setup
+
+* Installed it through Flatpak in Software App (if flatpak not yet installed see next step)
+* Logged in to sync bookmarks with Mozilla account (only if personal computer)
+* Installed ProtonPass Extension
+* De-hided toolbar bookmarks
+* Disabled 'Workspace only essential tabs'
+* Enabled 'Ask where to save downloads'
+* Enabled compact mode
+* Settings -> Appearence -> Multiple Toolbars layout
+* Settings -> Tabs -> Cycle through tabs in recently used order
+* Settings -> Passwords and aoutofill -> Uncheck Ask to save passwords
+* Settings -> Passwords and aoutofill -> Uncheck Save and autofill payment info
+* Did not find Disabled 'Workspace only essential tabs', unchecked Keep separate Essentials for each container and rebooted the browser.
+* Disabled bing and other random search engines in settings -> Search
+
 ---
 
 ## OS Tweaks
 
 * Removed unused software (Sound Recorder, Mail, Music, GNOME Tour, Videos)
 * Added non-free repos (just in case, only for nvidia drivers probably): `contrib non-free` to `/etc/apt/sources.list` after every `main` appearance
-* Installed essentials with apt: `fastfetch`, `htop`, `btop`, `curl`
+* Installed essentials with apt: `fastfetch`, `htop`, `btop`, `curl`, `neovim`
 * Added fastfetch at every terminal except vscode
   ```bash
     nano ~/.bashrc
